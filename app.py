@@ -122,6 +122,32 @@ def current_age():
 
     return jsonify({"current_age":ideal_age}), 200
 
+@app.get("/history")
+def history():
+
+    try:
+        
+        number = int(request.args.get("number", "5"))
+
+    except ValueError:
+        return jsonify({"error": "Number must be an integer between 1 and 20."}), 400
+
+    if number < 1 or number > 20:
+                return jsonify({"error": "Number must be an integer between 1 and 20."}), 400
+
+    history_list = add_to_history(request)
+
+    history_list = app_history[-number:]
+
+    history_list_reversed = history_list[::-1]
+
+    return jsonify(history_list_reversed), 200
+
+@app.delete("/history")
+def delete_history():
+    clear_history()
+    return jsonify({"status": "History cleared"})
+
 
 if __name__ == "__main__":
     app.config['TESTING'] = True

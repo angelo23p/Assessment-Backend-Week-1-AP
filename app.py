@@ -32,6 +32,96 @@ def index():
     """Returns an API welcome messsage."""
     return jsonify({"message": "Welcome to the Days API."})
 
+@app.post("/between")
+def between():
+
+    data = request.get_json(silent=True)
+
+    if data is None:
+
+        return jsonify({"error": "Missing required data."}), 400
+
+    if "first" not in data or "last" not in data:
+        return jsonify({"error": "Missing required data."}), 400
+
+    first = data.get("first")
+    last = data.get("last")
+
+    if not isinstance(first, str) or not isinstance(last, str):
+        return jsonify({"error":"Unable to convert value to datetime."}), 400
+
+    try:
+
+        first = convert_to_datetime(first)
+        last = convert_to_datetime(last)
+
+    except (ValueError, TypeError):
+            return jsonify({"error":"Unable to convert value to datetime."}), 400
+
+    if not isinstance(first, datetime) or not isinstance(last, datetime):
+        return jsonify({"error": "Unable to convert value to datetime."}), 400
+
+    between_days = get_days_between(first, last)
+
+    add_to_history(request)
+
+    return jsonify({"days":between_days}), 200
+
+@app.post("/weekday")
+def weekday():
+
+    data = request.get_json(silent=True)
+
+    if data is None:
+    
+        return jsonify({"error": "Missing required data."}), 400
+
+    if "date" not in data:
+            return jsonify({"error": "Missing required data."}), 400
+    
+    date = data.get("date")
+
+    if not isinstance(date, str):
+        return jsonify({"error":"Unable to convert value to datetime."}), 400
+
+    try:
+    
+        date = convert_to_datetime(date)
+
+    except ValueError:
+        
+        return jsonify({"error":"Unable to convert value to datetime."}), 400
+
+    if not isinstance(date, datetime):
+            return jsonify({"error": "Unable to convert value to datetime."}), 400
+
+    day_of_the_week = get_day_of_week_on(date)
+
+    add_to_history(request)
+
+    return jsonify({"weekday":day_of_the_week}), 200
+
+@app.get("/current_age")
+def current_age():
+
+    birthdate = request.args.get("date")
+
+    if birthdate is None:
+        
+        return jsonify({"error": "Date parameter is required."}), 400
+
+    try:
+        
+        birthdate_converted = date.fromisoformat(birthdate)
+
+    except ValueError:
+
+         return jsonify({"error":"Value for date parameter is invalid."}), 400
+
+    ideal_age = get_current_age(birthdate_converted)
+
+    return jsonify({"current_age":ideal_age}), 200
+
 
 if __name__ == "__main__":
     app.config['TESTING'] = True
